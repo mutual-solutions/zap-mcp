@@ -1,16 +1,27 @@
 # zap-pcb-mcp
 
-KiCad PCB autorouter for AI agents: MCP server, HTTP API and CLI, with a JSON manufacturability report (DRC, shorts, JLCPCB capability, copper heat).
-
-`zap-pcb-mcp` is the stdio MCP server for [Zap!](https://zap.mutual.solutions), a hosted auto-router by mutual. You give it a
-placed `.kicad_pcb` (with its `.kicad_pro`); it returns the same board with tracks, vias and copper pours added, plus a
-report of what is still wrong and where. Node 18 or newer. The board is routed on the Zap! service, not on your machine.
+Route a placed KiCad PCB and get a routed board, layer SVGs and a JSON manufacturability report.
+Give Zap! a `.kicad_pcb` and optionally its `.kicad_pro` and `.kicad_dru`. The report lists unconnected nets,
+design-rule errors, shorts, JLCPCB capability findings and estimated copper heat. The hosted service routes
+the board. The local stdio MCP package needs Node 18 or newer.
 
 Early access: every routed board must be reviewed by an engineer, and KiCad's DRC run, before fabrication.
 
 ## Quick start
 
-### Claude Code
+### Free trial without a key
+
+Install with `npx -y zap-pcb-mcp` in your MCP client. For Claude Code:
+
+```bash
+claude mcp add zap -- npx -y zap-pcb-mcp
+```
+
+Restart the agent session and call `try_route_board` with the local path to a placed KiCad board. The free trial
+uses the stable router and supports up to 300 pads and 2 or 4 copper layers. Read the current daily limit in
+[`/v1/version`](https://zap.mutual.solutions/v1/version) or call `service_info`.
+
+### Claude Code with an API key
 
 ```bash
 claude mcp add zap -e ZAP_API_KEY_FILE=$HOME/zap-key.txt -- npx -y zap-pcb-mcp
@@ -47,18 +58,6 @@ and run `chmod 600 ~/zap-key.txt`. The server reads the key from the environment
 
 The key is never taken from tool arguments and never written to tool output or logs. The server warns when the key
 file is readable by other users. Redirects are never followed, so the key is only sent to `ZAP_URL`.
-
-### No key: the free trial
-
-Without a key, the `try_route_board` tool routes one small board with no sign-up: at most 300 pads, 2 or 4 copper
-layers, 2 trial jobs per network address per UTC day, stable router only. Every tool that needs a key answers, when
-none is set, with how to get one and that the trial exists.
-
-```bash
-claude mcp add zap -- npx -y zap-pcb-mcp
-```
-
-Then ask your agent to route a board, for example: "Route ~/boards/myboard.kicad_pcb with Zap!".
 
 ## Tools
 
@@ -142,7 +141,7 @@ clean when `unconnected`, `drc_errors`, `jlc_violations` and `sections_over_limi
 
 ## Limits
 
-- Free trial (no key): at most 300 pads, 2 or 4 copper layers, 2 jobs per network address per UTC day.
+- Free trial (no key): at most 300 pads and 2 or 4 copper layers. See the [live limits](https://zap.mutual.solutions/v1/version) for the daily quota.
 - With a key: up to 10,000 pads, 4,000 footprints, 2 to 16 copper layers, 20 MiB per upload (boards are sent
   compressed), 60 minutes per job, 2 jobs at a time and 30 requests a minute per key, daily jobs as issued with the
   key (default 50).

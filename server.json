@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.mutual-solutions/zap-mcp",
   "title": "Zap! KiCad autorouter",
-  "description": "KiCad PCB autorouter: route a placed board, get a JSON report (DRC, shorts, JLCPCB, copper heat)",
-  "websiteUrl": "https://zap.mutual.solutions",
+  "description": "Route placed KiCad PCBs and get a routed board and JSON manufacturability report. Keyless trial.",
+  "websiteUrl": "https://zap.mutual.solutions/docs",
   "repository": {
     "url": "https://github.com/mutual-solutions/zap-mcp",
     "source": "github"
